@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    container_name: warehousecontrol-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-warehouse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-warehouse}
+      POSTGRES_DB: ${POSTGRES_DB:-warehouse}
+    ports:
+      - "${POSTGRES_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-warehouse} -d ${POSTGRES_DB:-warehouse}"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - warehouse_pgdata:/var/lib/postgresql/data
+
+volumes:
+  warehouse_pgdata:
